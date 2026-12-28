@@ -1,8 +1,8 @@
-import type { ArbeitnowApiResponse, Job } from "@/types/job";
+import type { ArbeitnowApiResponse, Job, JobDetail } from "@/types/job";
 
 const ARBEITNOW_API_URL = "https://www.arbeitnow.com/api/job-board-api";
 
-export async function getJobs(): Promise<Job[]> {
+async function fetchRawJobs(): Promise<JobDetail[]> {
   const response = await fetch(ARBEITNOW_API_URL, {
     cache: "no-store",
   });
@@ -12,8 +12,13 @@ export async function getJobs(): Promise<Job[]> {
   }
 
   const payload: ArbeitnowApiResponse = await response.json();
+  return payload.data;
+}
 
-  return payload.data.map((job) => ({
+export async function getJobs(): Promise<Job[]> {
+  const jobs = await fetchRawJobs();
+
+  return jobs.map((job) => ({
     slug: job.slug,
     title: job.title,
     company_name: job.company_name,
@@ -22,4 +27,26 @@ export async function getJobs(): Promise<Job[]> {
     tags: job.tags,
     url: job.url,
   }));
+}
+
+export async function getJobBySlug(slug: string): Promise<JobDetail | null> {
+  const jobs = await fetchRawJobs();
+  const decodedSlug = decodeURIComponent(slug);
+  return jobs.find((job) => job.slug === decodedSlug) ?? null;
+}
+
+export function formatDescriptionParagraphs(html: string): string[] {
+  return html
+    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 }

@@ -8,6 +8,12 @@ export interface Job {
   url: string;
 }
 
+export interface JobDetail extends Job {
+  description: string;
+  job_types: string[];
+  created_at: number;
+}
+
 export interface ArbeitnowApiResponse {
-  data: Job[];
+  data: JobDetail[];
 }

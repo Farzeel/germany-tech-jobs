@@ -1,4 +1,7 @@
 import type { Job } from "@/types/job";
+import Link from "next/link";
+import { SaveJobButton } from "@/components/SaveJobButton";
+
 
 interface JobCardProps {
   job: Job;
@@ -9,9 +12,15 @@ export function JobCard({ job }: JobCardProps) {
     <article className="flex flex-col justify-between rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition hover:border-gray-300">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold leading-snug text-gray-900">
-            {job.title}
-          </h2>
+       <h2 className="text-lg font-semibold leading-snug text-gray-900">
+  <Link
+    href={`/jobs/${job.slug}`}
+    className="hover:text-blue-600 hover:underline"
+  >
+    {job.title}
+  </Link>
+</h2>
+
           <span
             className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
               job.remote
@@ -42,16 +51,27 @@ export function JobCard({ job }: JobCardProps) {
         )}
       </div>
 
-      <div className="mt-4 border-t border-gray-100 pt-3">
-        <a
-          href={job.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
-        >
-          View original posting →
-        </a>
-      </div>
+<div className="mt-4 flex items-center justify-between gap-2 border-t border-gray-100 pt-3 text-sm font-medium">
+  <div className="flex items-center gap-3">
+    <Link
+      href={`/jobs/${job.slug}`}
+      className="text-gray-800 hover:text-blue-600 hover:underline"
+    >
+      View details
+    </Link>
+    <a
+      href={job.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-blue-600 hover:text-blue-800 hover:underline"
+    >
+      Original →
+    </a>
+  </div>
+  <SaveJobButton job={job} />
+</div>
+
+
     </article>
   );
 }
